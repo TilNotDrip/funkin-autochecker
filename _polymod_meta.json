@@ -1,0 +1,25 @@
+{
+  "id": "funkin-autochecker",
+  "title": "Funkin' Auto Checker",
+  "description": "Checks for outdated Funkin' Mods for you!",
+  "homepage": "https://github.com/TilNotDrip/funkin-autochecker",
+  "contributors": [
+    {
+      "name": "TechnikTil",
+      "role": "Director",
+      "email": "techniktil@tilnotdrip.org",
+      "url": "https://techniktil.tilnotdrip.org"
+    },
+    {
+      "name": "CrusherNotDrip",
+      "role": "Director",
+      "email": "crushernotdrip@tilnotdrip.org",
+      "url": "https://crushernotdrip.tilnotdrip.org"
+    }
+  ],
+  "dependencies": {},
+  "optionalDependencies": {},
+  "api_version": "0.8.4",
+  "mod_version": "0.1.0",
+  "license": "MIT"
+}
