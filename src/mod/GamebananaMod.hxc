@@ -1,0 +1,74 @@
+package funkin.autochecker.mod;
+
+import funkin.util.SerializerUtil;
+import funkin.util.VersionUtil;
+import haxe.Http;
+
+/**
+ * A template for checking mods on `Gamebanana`.
+ */
+class GamebananaMod extends BaseMod
+{
+  /**
+   * The endpoint to use for checking the newest version.
+   */
+  public static final GAMEBANANA_LATEST_API_ENDPOINT:String = 'https://api.gamebanana.com/Core/Item/Data';
+
+  var modType(get, never):String;
+  var modId(get, never):String;
+
+  public function new(id:String, idCheck:String)
+  {
+    super(id, idCheck);
+  }
+
+  override public function getDownloadPage():String
+  {
+    var request:Http = new Http('$GAMEBANANA_LATEST_API_ENDPOINT?itemtype=$modType&itemid=$modId&fields=Url().sDownloadUrl()');
+    request.setHeader("Accept", "application/json");
+    request.setHeader("User-Agent", id);
+    request.request(false);
+
+    var response:Dynamic = SerializerUtil.fromJSON(request.responseData);
+    return (response ?? [])[0] ?? '';
+  }
+
+  var _newVersion:String;
+  override public function getNewerVersion():String
+  {
+    if (_newVersion == null)
+    {
+      var request:Http = new Http('$GAMEBANANA_LATEST_API_ENDPOINT?itemtype=$modType&itemid=$modId&fields=Updates().aLatestUpdates()');
+      request.setHeader("Accept", "application/json");
+      request.setHeader("User-Agent", id);
+      request.request(false);
+
+      var response:Dynamic = SerializerUtil.fromJSON(request.responseData);
+      if (response != null) _newVersion = (response[0] ?? [])[0]?._sVersion;
+
+      if (_newVersion == null) trace('Could not get latest version for $id on Gamebanana!');
+      else if (_newVersion.charAt(0) == "v")
+      {
+        _newVersion = _newVersion.substring(1);
+      }
+    }
+
+    return _newVersion;
+  }
+
+  function get_modType():String
+  {
+    return idCheck.substring(0, idCheck.indexOf('/'));
+  }
+
+  function get_modId():String
+  {
+    return idCheck.substring(idCheck.indexOf('/') + 1);
+  }
+
+  override public function isOutdated():Bool
+  {
+    // It won't override normally?
+    return VersionUtil.validateVersionStr(getNewerVersion(), '>${getCurrentVersion()}');
+  }
+}
