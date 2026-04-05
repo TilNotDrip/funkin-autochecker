@@ -39,7 +39,6 @@ class GitHubMod extends BaseMod
       }
     }
 
-    return '1.1.1';
     return _newVersion;
   }
 
