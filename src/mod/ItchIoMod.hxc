@@ -35,6 +35,8 @@ class ItchIoMod extends BaseMod
     if (_newVersion == null)
     {
       var request:Http = new Http('$ITCH_LATEST_API_ENDPOINT?target=$idCheck&channel_name=${getChannelName()}');
+      request.setHeader("Accept", "application/json");
+      request.setHeader("User-Agent", id);
       request.request(false);
 
       var response:Dynamic = SerializerUtil.fromJSON(request.responseData);
