@@ -1,0 +1,85 @@
+package funkin.autochecker;
+
+import haxe.ds.StringMap;
+
+class ModRegistry
+{
+  /**
+   * Singleton for a `ModRegistry`.
+   */
+  public static var instance(get, never):ModRegistry;
+
+  static var _instance:ModRegistry = null;
+
+  static function get_instance():ModRegistry
+  {
+    if (_instance == null)
+    {
+      _instance = new ModRegistry();
+    }
+
+    return _instance;
+  }
+
+  var entries:StringMap<BaseMod>;
+
+  public function new()
+  {
+    entries = new StringMap();
+  }
+
+  public function loadEntries():Void
+  {
+    var modPackages:Array<String> = BaseMod.listScriptClasses();
+
+    trace('[MODREGISTRY] Instantiating ${modPackages.length} mods...');
+
+    for (modPackage in modPackages)
+    {
+      var instance:BaseMod = BaseMod.scriptInit(modPackage, 'unknown', 'unknown');
+      if (instance.id == 'unknown') continue;
+
+      entries.set(instance.id, instance);
+
+      trace('  Initialized ${instance.getTitle()} (${instance.id})');
+    }
+  }
+
+  /**
+   * Retrieve a list of all entry IDs in this registry.
+   * @return The list of entry IDs.
+   */
+  public function listEntryIds():Array<String>
+  {
+    return [for (i in entries.keys()) i];
+  }
+
+  /**
+   * Count the number of entries in this registry.
+   * @return The number of entries.
+   */
+  public function countEntries():Int
+  {
+    return entries.size();
+  }
+
+  /**
+   * Return whether the registry has successfully parsed an entry with the given ID.
+   * @param id The ID of the entry.
+   * @return `true` if the entry exists, `false` otherwise.
+   */
+  public function hasEntry(id:String):Bool
+  {
+    return entries.exists(id);
+  }
+
+  /**
+   * Fetch an entry by its ID.
+   * @param id The ID of the entry to fetch.
+   * @return The entry, or `null` if it does not exist.
+   */
+  public function fetchEntry(id:String):Null<T>
+  {
+    return entries.get(id);
+  }
+}

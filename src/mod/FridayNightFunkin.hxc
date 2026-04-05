@@ -1,0 +1,41 @@
+package funkin.autochecker.mod;
+
+import lime.app.Application;
+
+class FridayNightFunkin extends ItchIoMod
+{
+  public function new()
+  {
+    super("funkin", "ninja-muffin24/funkin");
+  }
+
+  override public function getTitle():String
+  {
+    return "Friday Night Funkin'";
+  }
+
+  override public function getCurrentVersion():String
+  {
+    return Application.current.meta.get('version');
+  }
+
+  override function getMetadata():ModMetadata
+  {
+    return null;
+  }
+
+  override function getChannelName():String
+  {
+    #if windows
+    return 'windows-64bit'; // Only x64 builds are available.
+    #elseif linux
+    return 'linux-64bit'; // Only x64 builds are available.
+    #elseif mac
+    return 'osx';
+    #elseif html5
+    return 'html5';
+    #end
+
+    return null;
+  }
+}

@@ -1,0 +1,36 @@
+package funkin.autochecker;
+
+import funkin.modding.PolymodHandler;
+
+class PolymodUtil
+{
+  /**
+   * Gets the Polymod Metadata of a mod.
+   * @param id The id of the mod.
+   * @return Polymod Metadata
+   */
+  public static function getMetadata(id:String):Null<ModMetadata>
+  {
+    populateModMetadatas();
+
+    for (modMetadata in _modMetadatas)
+    {
+      if (modMetadata.id == id) return modMetadata;
+    }
+
+    return null;
+  }
+
+  static var _modMetadatas:Array<ModMetadata> = null;
+  static function populateModMetadatas():Void
+  {
+    if (_modMetadatas != null) return;
+    _modMetadatas = [];
+
+    for (modMetadata in PolymodHandler.getAllMods())
+    {
+      if (!PolymodHandler.loadedModIds.contains(modMetadata.id)) continue;
+      _modMetadatas.push(modMetadata);
+    }
+  }
+}

@@ -1,0 +1,51 @@
+package funkin.autochecker.mod;
+
+import funkin.util.SerializerUtil;
+import funkin.util.VersionUtil;
+import haxe.Http;
+
+/**
+ * A template for checking mods on `GitHub`.
+ */
+class GitHubMod extends BaseMod
+{
+  public function new(id:String, idCheck:String)
+  {
+    super(id, idCheck);
+  }
+
+  override public function getDownloadPage():String
+  {
+    return 'https://github.com/$idCheck/releases/latest';
+  }
+
+  var _newVersion:String;
+  override public function getNewerVersion():String
+  {
+    if (_newVersion == null)
+    {
+      var request:Http = new Http('https://api.github.com/repos/$idCheck/releases/latest');
+      request.setHeader("Accept", "application/vnd.github+json");
+      request.setHeader("User-Agent", id);
+      request.request(false);
+
+      var response:Dynamic = SerializerUtil.fromJSON(request.responseData);
+      _newVersion = response?.tag_name;
+
+      if (_newVersion == null) trace('Could not get latest version for $id on GitHub!');
+      else if (_newVersion.charAt(0) == "v")
+      {
+        _newVersion = _newVersion.substring(1);
+      }
+    }
+
+    return '1.1.1';
+    return _newVersion;
+  }
+
+  override public function isOutdated():Bool
+  {
+    // It won't override normally?
+    return VersionUtil.validateVersionStr(getNewerVersion(), '>${getCurrentVersion()}');
+  }
+}

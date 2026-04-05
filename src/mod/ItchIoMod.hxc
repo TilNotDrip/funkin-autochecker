@@ -1,0 +1,63 @@
+package funkin.autochecker.mod;
+
+import funkin.util.SerializerUtil;
+import funkin.util.VersionUtil;
+import haxe.Http;
+
+/**
+ * A template for checking mods on `itch.io`.
+ */
+class ItchIoMod extends BaseMod
+{
+  /**
+   * The endpoint to use for checking the newest version.
+   */
+  public static final ITCH_LATEST_API_ENDPOINT:String = 'https://itch.io/api/1/x/wharf/latest';
+
+  var channelName(get, never):String;
+
+  public function new(id:String, idCheck:String)
+  {
+    super(id, idCheck);
+  }
+
+  override public function getDownloadPage():String
+  {
+    var user:String = idCheck.substring(0, idCheck.indexOf('/'));
+    var game:String = idCheck.substring(idCheck.indexOf('/') + 1);
+
+    return 'https://${user}.itch.io/${game}/purchase';
+  }
+
+  var _newVersion:String;
+  override public function getNewerVersion():String
+  {
+    if (_newVersion == null)
+    {
+      var request:Http = new Http('$ITCH_LATEST_API_ENDPOINT?target=$idCheck&channel_name=${getChannelName()}');
+      request.request(false);
+
+      var response:Dynamic = SerializerUtil.fromJSON(request.responseData);
+      _newVersion = response?.latest;
+
+      if (_newVersion == null) trace('Could not get latest version for $id on itch.io!');
+    }
+
+    return _newVersion;
+  }
+
+  override public function isOutdated():Bool
+  {
+    // If channel name is `null`, that means that this target is not supported.
+    if (getChannelName() == null) return false;
+
+    // It won't override normally?
+    return VersionUtil.validateVersionStr(getNewerVersion(), '>${getCurrentVersion()}');
+    // return super.isOutdated();
+  }
+
+  function getChannelName():String
+  {
+    throw "getChannelName() should be overriden!";
+  }
+}

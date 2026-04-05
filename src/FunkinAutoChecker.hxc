@@ -1,0 +1,130 @@
+package funkin.autochecker;
+
+import funkin.modding.module.Module;
+import lime.ui.MessageBoxType;
+import funkin.util.WindowUtil;
+import lime.app.Application;
+import funkin.save.Save;
+
+class FunkinAutoChecker extends Module
+{
+  /**
+   * The options that should be given to the user if their mod is outdated.
+   *
+   * The order should be as follows:
+   * - 0 is confirming.
+   * - 1 is deconfirming.
+   * - 2 will not make it show again.
+   */
+  public static final AUTOCHECKER_OPTIONS:Array<String> = ['Yes', 'No', "Don't Warn"];
+
+  /**
+   * The name that should be used for saving user preference.
+   */
+  public static final AUTOCHECKER_PREFERENCE_ID:String = 'autochecker-preference';
+
+  public function new()
+  {
+    super("funkin-autochecker", 0);
+  }
+
+  override public function onCreate(event:ScriptEvent):Void
+  {
+    ModRegistry.instance.loadEntries();
+
+    for (id in ModRegistry.instance.listEntryIds())
+    {
+      var mod:BaseMod = ModRegistry.instance.fetchEntry(id);
+
+      if (!mod.isOutdated() || userShouldNotSee(mod)) continue;
+
+      var newVersion:String = mod.getNewerVersion();
+      var curVersion:String = mod.getCurrentVersion();
+
+      var description:String =
+        'Hello there!\n' +
+        getRandomOutdatedText('${mod.getTitle()} (${id})') +
+        '\n\n' +
+        'The newest version is v${newVersion}, while you are currently on v${curVersion}.\n' +
+        'Would you like to go to the download page to go get it?';
+
+      var result:Int = Application.current.window.alert(MessageBoxType.INFORMATION, description, '${mod.getTitle()} is outdated! (${newVersion} > ${curVersion})', AUTOCHECKER_OPTIONS);
+
+      switch(result)
+      {
+        case 0:
+          trace('Sending user to the download page...');
+          WindowUtil.openURL(mod.getDownloadPage());
+        case 1, -1: // -1 is escape.
+          trace('User cancelled request. Not continuing.');
+        case 2:
+          trace("User doesn't want to see this again.");
+          setUserNotSeePreference(mod);
+      }
+    }
+
+    super.onCreate(event);
+  }
+
+  function getRandomOutdatedText(title:String):String
+  {
+    var texts:Array<String> = [
+      'Just a heads up that ${title} is currently outdated.',
+      'Just a FUCKING heads up that FUCKING ${title} is currently FUCKING outdated.',
+      'Did you know that your version of ${title} is outdated?\nThat\'s right!',
+      'If you want to continue playing this game,\nyou must update the mod named ${title},\nas it is severely outdated.',
+      'Human... I remember you\'re installed mod ${title} being outdated.',
+      'It seems that your version of ${title} is outdated...',
+      'upd\nate\n${title}',
+      '${title} was hungrec',
+      'You will update ${title} and YOU\'LL LIKE IT.',
+      'Hey there, chud. ${title} is outdated. I really think so.',
+      'GO UPDATE ${title} YOU LIL CUNT',
+      '${title} says: ooooughhh im soooooo outdated ooooooough update meeeee (\' ) . (\' )',
+      'So did you know,\n${title} will sit facing away from you, as a sign of trust, and a sign that it\'s outd-',
+      'Hell naw yo ${title} outdated jigsaw',
+      'It\'s a beautiful day outside.\nBirds are singing.\nFlowers are blooming.\nOn days like this, mods like ${title}...\nShould stop being outdated.',
+      'Null Object Reference\nIn ${title}/version',
+      'hi my name is ${title} my background consists of songs and weeks.\nthe more you play the old version and the more time you dont update the mod\nthe less fun content you\'ll be able to play and I wont be as fun to play.\nUPDATE THE GOD DAMN MOD'
+    ];
+
+    var i:Int = FlxG.random.int(0, texts.length - 1);
+    return texts[i];
+  }
+
+  function userShouldNotSee(mod:BaseMod):Bool
+  {
+    if (!Save.instance.modOptions.exists(AUTOCHECKER_PREFERENCE_ID))
+    {
+      Save.instance.modOptions.set(AUTOCHECKER_PREFERENCE_ID, []);
+      Save.instance.flush();
+    }
+
+    var list:Array<String> = Save.instance.modOptions.get(AUTOCHECKER_PREFERENCE_ID);
+    var modVersionId:String = '${mod.id}-${mod.getNewerVersion()}';
+
+    var shouldNotSee:Bool = list?.contains(modVersionId) ?? false;
+
+    if (shouldNotSee)
+    {
+      trace('User should not see message. (${modVersionId} in ${list})');
+    }
+    else
+    {
+      trace('User should see message. (${modVersionId} not in ${list})');
+    }
+
+    return shouldNotSee;
+  }
+
+  function setUserNotSeePreference(mod:BaseMod):Void
+  {
+    var list:Array<String> = Save.instance.modOptions.get(AUTOCHECKER_PREFERENCE_ID) ?? [];
+
+    var modVersionId:String = '${mod.id}-${mod.getNewerVersion()}';
+    list.push(modVersionId);
+
+    Save.instance.modOptions.set(AUTOCHECKER_PREFERENCE_ID, list);
+    Save.instance.flush();
+  }
+}

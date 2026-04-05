@@ -1,0 +1,79 @@
+package funkin.autochecker.mod;
+
+import funkin.util.VersionUtil;
+import thx.semver.Version;
+
+class BaseMod
+{
+  /**
+   * The internal ID for this mod.
+   * This will also be used to get `metadata`.
+   */
+  public final id:String;
+
+  /**
+   * An identifier to use for checking updates.
+   */
+  public var idCheck:String;
+
+  /**
+   * The internal metadata from Polymod.
+   */
+  var metadata(get, never):ModMetadata;
+
+  public function new(id:String, idCheck:String)
+  {
+    this.id = id;
+    this.idCheck = idCheck;
+
+    // Theres a bug with Polymod that doesn't let overriden methods be called here???
+    // get_metadata();
+  }
+
+  public function getTitle():String
+  {
+    return this.metadata?.title;
+  }
+
+  public function getCurrentVersion():String
+  {
+    var version:Version = this.metadata?.modVersion;
+    if (version != null) return Version.toString(version);
+
+    return null;
+  }
+
+  public function getDownloadPage():String
+  {
+    var link:String = this.metadata?.homepage;
+    if (link == null) throw "Can't find a link!";
+
+    return link;
+  }
+
+  public function getNewerVersion():String
+  {
+    throw "getNewerVersion() should be overriden!";
+  }
+
+  public function isOutdated():Bool
+  {
+    return VersionUtil.validateVersionStr(getNewerVersion(), '>${getCurrentVersion()}');
+  }
+
+  var _metadata:ModMetadata;
+  function get_metadata():ModMetadata
+  {
+    if (_metadata == null)
+    {
+      _metadata = PolymodUtil.getMetadata(id);
+
+      if (_metadata == null)
+      {
+        throw '"$id" could not be found as a proper polymod mod. Does it exist?';
+      }
+    }
+
+    return _metadata;
+  }
+}
