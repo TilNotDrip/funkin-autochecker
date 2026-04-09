@@ -47,6 +47,12 @@ class FunkinAutoChecker extends Module
         '\n\n' +
         'The newest version is v${newVersion}, while you are currently on v${curVersion}.\n' +
         'Would you like to go to the download page to go get it?';
+        
+        if (FlxG.random.bool(0.000000001))
+        {
+          superFuckingLongOutdatedMessage('${mod.getTitle()} (${id})', newVersion, curVersion, mod);
+          return;
+        }
 
       var result:Int = Application.current.window.alert(MessageBoxType.INFORMATION, description, '${mod.getTitle()} is outdated! (${newVersion} > ${curVersion})', AUTOCHECKER_OPTIONS);
 
@@ -64,6 +70,53 @@ class FunkinAutoChecker extends Module
     }
 
     super.onCreate(event);
+  }
+
+  function superFuckingLongOutdatedMessage(modTitle:String, newVersion:String, curVersion:String, mod:BaseMod):Void
+  {
+    Application.current.window.alert(MessageBoxType.INFORMATION, 'hey', 'hi there', ['Hi']);
+    var result:Int = Application.current.window.alert(MessageBoxType.INFORMATION, 'how are you today?', 'you doin\' good?', ['Good', 'Bad']);
+
+    switch (result)
+    {
+      case 0:
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'That\'s good! I\'m happy to hear that', 'that\'s nice', ['Thanks']);
+      case 1:
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'Oh... I\'m sorry to hear that', 'oh...', ['...']);
+      case -1:
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'It\'s okay. You don\'t have to answer if you\'re not comfortable', 'It\'s ok', ['Thanks']);
+    }
+
+    Application.current.window.alert(MessageBoxType.INFORMATION, '...', '...', ['...']);
+    Application.current.window.alert(MessageBoxType.INFORMATION, 'Just wanted to let you know that ${modTitle}\'s outdated...', 'One thing', ['Really?']);
+    Application.current.window.alert(MessageBoxType.INFORMATION, 'Yeah... It says the latest version is ${newVersion} but you currently have ${curVersion}', 'Wrong Version', ['Oh damn.']);
+    Application.current.window.alert(MessageBoxType.INFORMATION, 'Yea...', 'Yea...', ['...']);
+    Application.current.window.alert(MessageBoxType.INFORMATION, 'Um...', 'Hmm...', ['...']);
+
+    var result2:Int = Application.current.window.alert(MessageBoxType.INFORMATION, 'Would you like to update it?', 'Update?', AUTOCHECKER_OPTIONS);
+
+    switch(result2)
+    {
+      case 0:
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'Oh joy! I\'ll take you to the mod page so you can download the new version', 'Yay!', ['Thanks!']);
+        trace('Sending user to the download page...');
+        WindowUtil.openURL(mod.getDownloadPage());
+      case 1, -1: // -1 is escape.
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'Oh...', '...', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'That\'s okay...', '...', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'Um...', '...', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'I\'ll pop up later if you decide to change your mind.', '...', ['Ok']);
+        trace('User cancelled request. Not continuing.');
+      case 2:
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'Oh...', ':\'(', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'I\'m...', ':\'(', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'i\'m sorry...', ':\'(', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'i wont bother you again about this mod...', ':\'(', ['ok...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, '...', ':\'(', ['...']);
+        Application.current.window.alert(MessageBoxType.INFORMATION, 'i just wanted to be useful to you...', ':\'(', ['...']);
+        trace("User doesn't want to see this again.");
+        setUserNotSeePreference(mod);
+    }
   }
 
   function getRandomOutdatedText(title:String):String
